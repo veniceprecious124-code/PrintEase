@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrintEase — Print. Pay. Track. – All Online!</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, sans-serif; }
+    body { background: #e8f0fe; min-height: 100vh; padding: 18px; color: #0f172a; }
+    .split-layout { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: 1.75fr 1fr; gap: 18px; align-items: stretch; }
+    @media (max-width: 920px) { .split-layout { grid-template-columns: 1fr; } }
+
+    /* Left Landing Panel */
+    .landing { background: #f8faff; border-radius: 14px; padding: 20px 26px 28px; border: 1px solid #dbeafe; }
+    .navbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; flex-wrap: wrap; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 800; color: #1e3a8a; }
+    .nav-links { display: flex; gap: 22px; font-size: 14px; color: #475569; }
+    .nav-links a { text-decoration: none; color: inherit; }
+    .nav-links a.active { color: #0f172a; font-weight: 600; }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .btn-ghost { background: none; border: none; color: #334155; font-size: 14px; font-weight: 500; cursor: pointer; padding: 7px 12px; }
+    .btn-primary { background: #1d63ed; color: #fff; border: none; border-radius: 7px; font-size: 14px; font-weight: 600; cursor: pointer; padding: 9px 18px; }
+    .btn-primary:hover { background: #1551c9; }
+
+    .hero { background: linear-gradient(120deg, #e8f0fe 0%, #dbeafe 100%); border-radius: 12px; padding: 34px 32px; display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; align-items: center; margin-bottom: 18px; }
+    @media (max-width: 700px) { .hero { grid-template-columns: 1fr; } }
+    .hero h1 { font-size: 40px; font-weight: 800; color: #0f172a; line-height: 1.1; }
+    .hero h2 { font-size: 20px; font-weight: 700; color: #1e293b; margin: 10px 0 12px; }
+    .hero p { font-size: 14px; color: #475569; line-height: 1.5; margin-bottom: 20px; }
+    .hero-art { background: #fff; border-radius: 12px; padding: 22px; text-align: center; border: 1px solid #bfdbfe; box-shadow: 0 8px 24px rgba(29, 99, 237, 0.08); }
+    .hero-art .printer-icon { font-size: 54px; }
+    .hero-art .pages { font-size: 12px; color: #1d63ed; font-weight: 600; margin-top: 6px; }
+
+    .highlights { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 24px; }
+    @media (max-width: 700px) { .highlights { grid-template-columns: 1fr; } }
+    .highlight-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+    .highlight-card .icon { font-size: 20px; }
+    .highlight-card h3 { font-size: 14px; font-weight: 700; color: #0f172a; }
+    .highlight-card p { font-size: 12px; color: #64748b; margin-top: 2px; }
+
+    .section-title { text-align: center; font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 14px; }
+    .services-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    @media (max-width: 800px) { .services-grid { grid-template-columns: repeat(2, 1fr); } }
+    .service-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; text-align: center; }
+    .service-thumb { background: #eff6ff; border-radius: 8px; height: 74px; display: flex; align-items: center; justify-content: center; font-size: 28px; margin-bottom: 10px; }
+    .service-card h4 { font-size: 14px; font-weight: 700; color: #0f172a; }
+    .service-card span { font-size: 12px; color: #64748b; }
+
+    /* Right Login Card */
+    .login-panel { background: #fff; border-radius: 14px; padding: 36px 32px; border: 1px solid #dbeafe; display: flex; flex-direction: column; justify-content: center; }
+    .login-logo { text-align: center; margin-bottom: 20px; }
+    .login-logo .big-icon { font-size: 46px; color: #1d63ed; }
+    .login-logo .brand-name { font-size: 28px; font-weight: 800; color: #1e3a8a; }
+    .login-logo .subtitle { font-size: 14px; font-weight: 700; color: #334155; margin-top: 6px; }
+
+    .input-group { position: relative; margin-bottom: 14px; }
+    .input-group span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #64748b; font-size: 14px; }
+    .input-group input { width: 100%; padding: 11px 12px 11px 36px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 14px; outline: none; }
+    .input-group input:focus { border-color: #1d63ed; }
+
+    .login-options { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #475569; margin-bottom: 18px; }
+    .login-options label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .login-options a { color: #1d63ed; text-decoration: none; }
+
+    .btn-full { width: 100%; padding: 11px; font-size: 15px; }
+    .divider { text-align: center; font-size: 12px; color: #94a3b8; margin: 14px 0; }
+    .social-btn { width: 100%; background: #fff; border: 1px solid #cbd5e1; border-radius: 7px; padding: 9px 12px; font-size: 13px; font-weight: 600; color: #334155; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 10px; }
+    .social-btn:hover { background: #f8fafc; }
+    .signup-footer { text-align: center; font-size: 13px; color: #64748b; margin-top: 12px; }
+    .signup-footer a { color: #1d63ed; font-weight: 600; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="split-layout">
+    <!-- Left Landing Section -->
+    <section class="landing">
+      <header class="navbar">
+        <div class="brand">🖨️ PrintEase</div>
+        <nav class="nav-links">
+          <a href="#" class="active">Home</a>
+          <a href="#services">Services</a>
+          <a href="#track">Track Order</a>
+          <a href="#about">About</a>
+        </nav>
+        <div class="nav-actions">
+          <button class="btn-ghost" onclick="document.getElementById('emailInput').focus()">Login</button>
+          <button class="btn-primary" onclick="alert('Sign up modal/page')">Sign Up</button>
+        </div>
+      </header>
+
+      <div class="hero">
+        <div>
+          <h1>PrintEase</h1>
+          <h2>Print. Pay. Track. – All Online!</h2>
+          <p>Upload your documents, choose your options,<br />and get it printed with ease.</p>
+          <button class="btn-primary" onclick="document.getElementById('emailInput').focus()">Get Started →</button>
+        </div>
+        <div class="hero-art">
+          <div class="printer-icon">🖨️</div>
+          <div class="pages">📄 Fast Digital Print Queue</div>
+        </div>
+      </div>
+
+      <div class="highlights">
+        <div class="highlight-card">
+          <div class="icon">⚡</div>
+          <div>
+            <h3>Fast Processing</h3>
+            <p>Get your prints quickly.</p>
+          </div>
+        </div>
+        <div class="highlight-card">
+          <div class="icon">✅</div>
+          <div>
+            <h3>Affordable Prices</h3>
+            <p>Best rates for students.</p>
+          </div>
+        </div>
+        <div class="highlight-card">
+          <div class="icon">🔔</div>
+          <div>
+            <h3>Track Your Order</h3>
+            <p>Real-time updates.</p>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="section-title" id="services">Our Services</h3>
+      <div class="services-grid">
+        <div class="service-card">
+          <div class="service-thumb">🖨️</div>
+          <h4>Black &amp; White</h4>
+          <span>From ₱1.00/page</span>
+        </div>
+        <div class="service-card">
+          <div class="service-thumb">🌈</div>
+          <h4>Color Printing</h4>
+          <span>From ₱3.00/page</span>
+        </div>
+        <div class="service-card">
+          <div class="service-thumb">📘</div>
+          <h4>Binding</h4>
+          <span>From ₱30.00</span>
+        </div>
+        <div class="service-card">
+          <div class="service-thumb">🗂️</div>
+          <h4>Lamination</h4>
+          <span>From ₱20.00</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Login Section -->
+    <aside class="login-panel">
+      <div class="login-logo">
+        <div class="big-icon">🖨️</div>
+        <div class="brand-name">PrintEase</div>
+        <div class="subtitle">Login to your account</div>
+      </div>
+
+      <form onsubmit="handleLogin(event)">
+        <div class="input-group">
+          <span>✉️</span>
+          <input id="emailInput" type="email" placeholder="Email Address" required />
+        </div>
+        <div class="input-group">
+          <span>🔒</span>
+          <input type="password" placeholder="Password" required />
+        </div>
+
+        <div class="login-options">
+          <label><input type="checkbox" /> Remember me</label>
+          <a href="#" onclick="alert('Password reset link sent.')">Forgot password?</a>
+        </div>
+
+        <button type="submit" class="btn-primary btn-full">Login</button>
+      </form>
+
+      <div class="divider">or</div>
+
+      <button type="button" class="social-btn" onclick="alert('Continuing with Google...')">
+        <span>G</span> Continue with Google
+      </button>
+      <button type="button" class="social-btn" onclick="alert('Continuing with Facebook...')">
+        <span>f</span> Continue with Facebook
+      </button>
+
+      <div class="signup-footer">
+        Don't have an account? <a href="#" onclick="alert('Create a new PrintEase account')">Sign Up</a>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById("emailInput").value;
+      alert("Logging in as " + email);
+    }
+  </script>
+</body>
+</html>

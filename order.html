@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrintEase — New Order</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, sans-serif; }
+    body { background: #f8fafc; color: #0f172a; display: flex; min-height: 100vh; }
+
+    .sidebar { width: 220px; background: #fff; border-right: 1px solid #e2e8f0; padding: 20px 12px; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+    .brand { font-size: 20px; font-weight: 800; color: #1e3a8a; padding: 4px 12px 20px; display: flex; align-items: center; gap: 8px; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 8px; color: #334155; text-decoration: none; font-size: 14px; font-weight: 500; }
+    .nav-item:hover { background: #f1f5f9; }
+    .nav-item.active { background: #e8f0fe; color: #1d63ed; font-weight: 600; }
+
+    .main { flex: 1; padding: 28px 36px; max-width: 1040px; }
+    h1 { font-size: 28px; font-weight: 800; color: #0f172a; }
+    .subtitle { font-size: 14px; color: #64748b; margin: 4px 0 20px; }
+
+    .dropzone { background: #fff; border: 2px dashed #93c5fd; border-radius: 12px; padding: 34px 20px; text-align: center; margin-bottom: 24px; transition: background 0.15s; }
+    .dropzone.dragover { background: #eff6ff; border-color: #1d63ed; }
+    .dropzone .cloud { font-size: 40px; color: #1d63ed; margin-bottom: 8px; }
+    .dropzone h3 { font-size: 16px; font-weight: 700; color: #0f172a; }
+    .dropzone .or { font-size: 12px; color: #64748b; margin: 6px 0; }
+    .btn-primary { background: #1d63ed; color: #fff; border: none; border-radius: 7px; padding: 9px 22px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .btn-primary:hover { background: #1551c9; }
+    .formats { font-size: 12px; color: #64748b; margin-top: 10px; }
+    .file-chosen { font-size: 12px; color: #1d63ed; font-weight: 600; margin-top: 6px; }
+
+    .bottom-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 28px; align-items: start; }
+    @media (max-width: 820px) { .bottom-grid { grid-template-columns: 1fr; } }
+
+    .options-panel h2 { font-size: 17px; font-weight: 700; margin-bottom: 14px; }
+    .options-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 18px; }
+    .options-row-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px; }
+    .field input[type="number"], .field select { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 7px; background: #fff; font-size: 14px; color: #0f172a; }
+    .radio-group { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #1e293b; }
+    .radio-group label { display: flex; align-items: center; gap: 6px; font-weight: 500; margin-bottom: 0; cursor: pointer; }
+
+    .cost-card { background: #e8f0fe; border-radius: 14px; padding: 28px 24px; text-align: center; }
+    .cost-card .label { font-size: 15px; font-weight: 700; color: #1e293b; margin-bottom: 8px; }
+    .cost-card .amount { font-size: 34px; font-weight: 800; color: #0f172a; margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">🖨️ PrintEase</div>
+    <a class="nav-item" href="screen2_customer_dashboard.html">🏠 Dashboard</a>
+    <a class="nav-item active" href="#">📄 New Order</a>
+    <a class="nav-item" href="screen4_track_order.html">📋 My Orders</a>
+    <a class="nav-item" href="#">👤 Profile</a>
+    <a class="nav-item" href="#">⚙️ Settings</a>
+    <a class="nav-item" href="screen1_landing_login.html">↪ Logout</a>
+  </aside>
+
+  <main class="main">
+    <h1>New Order</h1>
+    <p class="subtitle">Upload your file and select printing options.</p>
+
+    <div class="dropzone" id="dropzone">
+      <div class="cloud">☁️</div>
+      <h3>Drag &amp; drop your file here</h3>
+      <div class="or">or</div>
+      <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.jpg,.png" hidden onchange="updateFileName(this.files[0])" />
+      <button type="button" class="btn-primary" onclick="document.getElementById('fileInput').click()">Browse Files</button>
+      <div class="formats">Supported formats: PDF, DOC, DOCX, JPG, PNG</div>
+      <div class="file-chosen" id="fileChosen"></div>
+    </div>
+
+    <div class="bottom-grid">
+      <div class="options-panel">
+        <h2>Printing Options</h2>
+        <div class="options-row">
+          <div class="field">
+            <label for="copies">Copies</label>
+            <input id="copies" type="number" min="1" max="500" value="1" oninput="calculateCost()" />
+          </div>
+          <div class="field">
+            <label>Color</label>
+            <div class="radio-group">
+              <label><input type="radio" name="color" value="bw" checked onchange="calculateCost()" /> Black &amp; White</label>
+              <label><input type="radio" name="color" value="color" onchange="calculateCost()" /> Color</label>
+            </div>
+          </div>
+          <div class="field">
+            <label for="paperSize">Paper Size</label>
+            <select id="paperSize" onchange="calculateCost()">
+              <option value="A4" selected>A4</option>
+              <option value="Letter">Letter</option>
+              <option value="Legal">Legal</option>
+              <option value="A3">A3</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="options-row-2">
+          <div class="field">
+            <label for="binding">Binding</label>
+            <select id="binding" onchange="calculateCost()">
+              <option value="none" selected>None</option>
+              <option value="spiral">Spiral Binding (+₱30.00)</option>
+              <option value="hardbound">Hardbound (+₱80.00)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="lamination">Lamination</label>
+            <select id="lamination" onchange="calculateCost()">
+              <option value="none" selected>None</option>
+              <option value="glossy">Glossy (+₱20.00)</option>
+              <option value="matte">Matte (+₱25.00)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="cost-card">
+        <div class="label">Estimated Cost</div>
+        <div class="amount" id="estimatedCost">₱20.00</div>
+        <button type="button" class="btn-primary" onclick="addToCart()">Add to Cart</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const dropzone = document.getElementById("dropzone");
+    dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files.length) updateFileName(e.dataTransfer.files[0]);
+    });
+
+    function updateFileName(file) {
+      document.getElementById("fileChosen").textContent = file ? "Selected: " + file.name : "";
+    }
+
+    function calculateCost() {
+      const copies = Math.max(1, parseInt(document.getElementById("copies").value || "1", 10));
+      const isColor = document.querySelector('input[name="color"]:checked').value === "color";
+      const size = document.getElementById("paperSize").value;
+      const binding = document.getElementById("binding").value;
+      const lamination = document.getElementById("lamination").value;
+
+      let perSet = isColor ? 40 : 20;
+      if (size === "A3") perSet += 15;
+      if (size === "Legal") perSet += 5;
+
+      let addon = 0;
+      if (binding === "spiral") addon += 30;
+      if (binding === "hardbound") addon += 80;
+      if (lamination === "glossy") addon += 20;
+      if (lamination === "matte") addon += 25;
+
+      const total = (perSet * copies) + addon;
+      document.getElementById("estimatedCost").textContent = "₱" + total.toFixed(2);
+    }
+
+    function addToCart() {
+      const cost = document.getElementById("estimatedCost").textContent;
+      alert("Added print order to cart! Total: " + cost);
+    }
+  </script>
+</body>
+</html>

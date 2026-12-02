@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrintEase — Print. Pay. Track. – All Online!</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, sans-serif; }
+    body { background: #e8f0fe; color: #0f172a; min-height: 100vh; }
+    .hidden { display: none !important; }
+
+    /* Shared Buttons & Badges */
+    .btn-primary { background: #1d63ed; color: #fff; border: none; border-radius: 8px; padding: 10px 18px; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.15s; }
+    .btn-primary:hover { background: #1551c9; }
+    .btn-ghost { background: transparent; border: none; color: #334155; font-size: 14px; font-weight: 500; cursor: pointer; padding: 8px 12px; }
+    .btn-outline { background: #fff; border: 1px solid #cbd5e1; border-radius: 7px; padding: 6px 14px; font-size: 13px; font-weight: 600; color: #334155; cursor: pointer; }
+    .btn-outline:hover { background: #f8fafc; }
+
+    .badge { display: inline-block; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .badge-progress { background: #dbeafe; color: #1d4ed8; }
+    .badge-completed { background: #dcfce7; color: #15803d; }
+    .badge-pending { background: #fef3c7; color: #b45309; }
+
+    /* ================= LANDING & AUTH VIEW ================= */
+    #authView { padding: 18px; }
+    .split-layout { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: 1.75fr 1fr; gap: 18px; align-items: stretch; }
+    @media (max-width: 920px) { .split-layout { grid-template-columns: 1fr; } }
+
+    .landing { background: #f8faff; border-radius: 14px; padding: 20px 26px 28px; border: 1px solid #dbeafe; }
+    .navbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; flex-wrap: wrap; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 800; color: #1e3a8a; }
+    .nav-links { display: flex; gap: 22px; font-size: 14px; color: #475569; }
+    .nav-links a { text-decoration: none; color: inherit; cursor: pointer; }
+    .nav-links a.active { color: #0f172a; font-weight: 600; }
+
+    .hero { background: linear-gradient(120deg, #e8f0fe 0%, #dbeafe 100%); border-radius: 12px; padding: 32px; display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; align-items: center; margin-bottom: 18px; }
+    @media (max-width: 700px) { .hero { grid-template-columns: 1fr; } }
+    .hero h1 { font-size: 38px; font-weight: 800; color: #0f172a; line-height: 1.1; }
+    .hero h2 { font-size: 19px; font-weight: 700; color: #1e293b; margin: 10px 0 12px; }
+    .hero p { font-size: 14px; color: #475569; line-height: 1.5; margin-bottom: 20px; }
+    .hero-art { background: #fff; border-radius: 12px; padding: 22px; text-align: center; border: 1px solid #bfdbfe; box-shadow: 0 8px 24px rgba(29, 99, 237, 0.08); }
+
+    .highlights { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 24px; }
+    @media (max-width: 700px) { .highlights { grid-template-columns: 1fr; } }
+    .highlight-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+    .highlight-card h3 { font-size: 14px; font-weight: 700; }
+    .highlight-card p { font-size: 12px; color: #64748b; margin-top: 2px; }
+
+    .section-title { text-align: center; font-size: 20px; font-weight: 700; margin-bottom: 14px; }
+    .services-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    @media (max-width: 800px) { .services-grid { grid-template-columns: repeat(2, 1fr); } }
+    .service-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; text-align: center; }
+    .service-thumb { background: #eff6ff; border-radius: 8px; height: 70px; display: flex; align-items: center; justify-content: center; font-size: 28px; margin-bottom: 10px; }
+    .service-card h4 { font-size: 14px; font-weight: 700; }
+    .service-card span { font-size: 12px; color: #64748b; }
+
+    .login-panel { background: #fff; border-radius: 14px; padding: 32px; border: 1px solid #dbeafe; display: flex; flex-direction: column; justify-content: center; }
+    .login-logo { text-align: center; margin-bottom: 18px; }
+    .login-logo .big-icon { font-size: 44px; }
+    .login-logo .brand-name { font-size: 26px; font-weight: 800; color: #1e3a8a; }
+    .login-logo .subtitle { font-size: 14px; font-weight: 700; color: #334155; margin-top: 4px; }
+
+    .input-group { position: relative; margin-bottom: 12px; }
+    .input-group span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #64748b; font-size: 14px; }
+    .input-group input { width: 100%; padding: 10px 12px 10px 36px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 14px; outline: none; }
+    .input-group input:focus { border-color: #1d63ed; }
+
+    .login-options { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #475569; margin-bottom: 16px; }
+    .btn-full { width: 100%; padding: 11px; font-size: 15px; }
+    .demo-box { margin-top: 16px; background: #f1f5f9; border-radius: 8px; padding: 12px; font-size: 12px; color: #334155; }
+    .demo-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .signup-footer { text-align: center; font-size: 13px; color: #64748b; margin-top: 14px; }
+    .signup-footer a { color: #1d63ed; font-weight: 600; cursor: pointer; text-decoration: none; }
+
+    /* ================= APP SHELL (SIDEBAR + MAIN) ================= */
+    #appView { display: flex; min-height: 100vh; background: #f8fafc; }
+    .sidebar { width: 225px; background: #fff; border-right: 1px solid #e2e8f0; padding: 20px 12px; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+    .sidebar .brand { padding: 4px 12px 18px; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 8px; color: #334155; text-decoration: none; font-size: 14px; font-weight: 500; cursor: pointer; border: none; background: transparent; width: 100%; text-align: left; }
+    .nav-item:hover { background: #f1f5f9; }
+    .nav-item.active { background: #e8f0fe; color: #1d63ed; font-weight: 600; }
+
+    .main { flex: 1; padding: 22px 34px 40px; max-width: 1140px; }
+    .topbar { display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .avatar { width: 32px; height: 32px; border-radius: 50%; background: #1d63ed; color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+    .greeting { font-size: 13px; font-weight: 600; color: #1e293b; }
+
+    .page-title { font-size: 28px; font-weight: 800; color: #0f172a; }
+    .page-sub { font-size: 14px; color: #64748b; margin: 4px 0 22px; }
+
+    /* Dashboard */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 26px; }
+    @media (max-width: 820px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+    .stat-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px 14px; text-align: center; }
+    .stat-icon { font-size: 24px; margin-bottom: 8px; }
+    .stat-value { font-size: 24px; font-weight: 800; }
+    .stat-label { font-size: 13px; color: #64748b; margin-top: 4px; }
+
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .section-header h2 { font-size: 16px; font-weight: 700; }
+    .section-header a { font-size: 13px; color: #1d63ed; font-weight: 600; cursor: pointer; text-decoration: none; }
+
+    .table-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; overflow-x: auto; margin-bottom: 24px; }
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; font-size: 12px; font-weight: 700; color: #475569; padding: 13px 16px; border-bottom: 1px solid #e2e8f0; background: #fafbfd; }
+    td { padding: 13px 16px; font-size: 13px; color: #1e293b; border-bottom: 1px solid #f1f5f9; }
+    tr:last-child td { border-bottom: none; }
+
+    .cta-banner { background: linear-gradient(90deg, #2563eb 0%, #3b82f6 100%); border-radius: 14px; padding: 24px 28px; color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .cta-left { display: flex; align-items: center; gap: 18px; }
+    .btn-white { background: #fff; color: #1d63ed; border: none; border-radius: 8px; padding: 11px 20px; font-size: 14px; font-weight: 700; cursor: pointer; }
+
+    /* New Order */
+    .dropzone { background: #fff; border: 2px dashed #93c5fd; border-radius: 12px; padding: 30px 20px; text-align: center; margin-bottom: 24px; }
+    .dropzone.dragover { background: #eff6ff; border-color: #1d63ed; }
+    .bottom-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 28px; align-items: start; }
+    @media (max-width: 820px) { .bottom-grid { grid-template-columns: 1fr; } }
+    .options-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 18px; }
+    .options-row-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px; }
+    .field input[type="number"], .field select { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 7px; background: #fff; font-size: 14px; }
+    .radio-group { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+    .radio-group label { display: flex; align-items: center; gap: 6px; font-weight: 500; margin: 0; cursor: pointer; }
+    .cost-card { background: #e8f0fe; border-radius: 14px; padding: 28px 24px; text-align: center; }
+    .cost-card .amount { font-size: 34px; font-weight: 800; margin: 8px 0 20px; }
+
+    /* Track Order */
+    .search-bar { display: flex; gap: 14px; margin-bottom: 32px; }
+    .search-input-wrap { flex: 1; position: relative; }
+    .search-input-wrap span { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #64748b; }
+    .search-input-wrap input { width: 100%; padding: 11px 14px 11px 38px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; font-size: 14px; }
+    .stepper { display: grid; grid-template-columns: repeat(4, 1fr); position: relative; margin-bottom: 34px; text-align: center; }
+    .stepper::before { content: ""; position: absolute; top: 20px; left: 12.5%; right: 12.5%; height: 3px; background: #cbd5e1; z-index: 0; }
+    .stepper .progress-line { position: absolute; top: 20px; left: 12.5%; width: 50%; height: 3px; background: #1d63ed; z-index: 1; transition: width 0.25s; }
+    .step { position: relative; z-index: 2; }
+    .step-circle { width: 40px; height: 40px; border-radius: 50%; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; background: #cbd5e1; color: #fff; }
+    .step.done .step-circle, .step.current .step-circle { background: #1d63ed; }
+    .step-title { font-size: 14px; font-weight: 700; }
+    .step-meta { font-size: 12px; color: #64748b; margin-top: 2px; }
+
+    .details-grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 22px; }
+    @media (max-width: 820px) { .details-grid { grid-template-columns: 1fr; } }
+    .details-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 22px 26px; }
+    .detail-row { display: flex; gap: 18px; margin-bottom: 12px; font-size: 14px; }
+    .detail-key { width: 110px; color: #64748b; }
+    .detail-val { font-weight: 600; }
+    .ready-card { background: #e8f0fe; border-radius: 14px; padding: 24px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+    /* Admin Tabs */
+    .tabs { display: flex; gap: 22px; border-bottom: 1px solid #e2e8f0; margin-bottom: 16px; flex-wrap: wrap; }
+    .tab-btn { background: none; border: none; border-bottom: 2.5px solid transparent; padding: 8px 4px; font-size: 14px; font-weight: 500; color: #475569; cursor: pointer; }
+    .tab-btn.active { color: #1d63ed; border-bottom-color: #1d63ed; font-weight: 700; }
+
+    /* Modal & Toast */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+    .modal { background: #fff; border-radius: 12px; padding: 24px; max-width: 440px; width: 100%; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15); }
+    .modal h3 { font-size: 18px; margin-bottom: 12px; }
+    .modal p { font-size: 14px; color: #334155; margin-bottom: 8px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+
+    .toast { position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff; padding: 12px 18px; border-radius: 8px; font-size: 13px; font-weight: 600; z-index: 60; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2); }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 1. LANDING & AUTH VIEW ==================== -->
+  <div id="authView">
+    <div class="split-layout">
+      <section class="landing">
+        <header class="navbar">
+          <div class="brand">🖨️ PrintEase</div>
+          <nav class="nav-links">
+            <a class="active" onclick="scrollToSection('heroSec')">Home</a>
+            <a onclick="scrollToSection('servicesSec')">Services</a>
+            <a onclick="quickTrackPrompt()">Track Order</a>
+            <a onclick="showToast('PrintEase Online Printing & Order Management System')">About</a>
+          </nav>
+          <div>
+            <button class="btn-ghost" onclick="toggleAuthMode('login')">Login</button>
+            <button class="btn-primary" onclick="toggleAuthMode('signup')">Sign Up</button>
+          </div>
+        </header>
+
+        <div class="hero" id="heroSec">
+          <div>
+            <h1>PrintEase</h1>
+            <h2>Print. Pay. Track. – All Online!</h2>
+            <p>Upload your documents, choose your options,<br />and get it printed with ease.</p>
+            <button class="btn-primary" onclick="document.getElementById('authEmail').focus()">Get Started →</button>
+          </div>
+          <div class="hero-art">
+            <div style="font-size:52px;">🖨️</div>
+            <div style="font-size:13px; color:#1d63ed; font-weight:700; margin-top:8px;">📄 Instant Digital Print Queue</div>
+          </div>
+        </div>
+
+        <div class="highlights">
+          <div class="highlight-card">
+            <div style="font-size:22px;">⚡</div>
+            <div><h3>Fast Processing</h3><p>Get your prints quickly.</p></div>
+          </div>
+          <div class="highlight-card">
+            <div style="font-size:22px;">✅</div>
+            <div><h3>Affordable Prices</h3><p>Best rates for students.</p></div>
+          </div>
+          <div class="highlight-card">
+            <div style="font-size:22px;">🔔</div>
+            <div><h3>Track Your Order</h3><p>Real-time updates.</p></div>
+          </div>
+        </div>
+
+        <h3 class="section-title" id="servicesSec">Our Services</h3>
+        <div class="services-grid">
+          <div class="service-card"><div class="service-thumb">🖨️</div><h4>Black &amp; White</h4><span>From ₱1.00/page</span></div>
+          <div class="service-card"><div class="service-thumb">🌈</div><h4>Color Printing</h4><span>From ₱3.00/page</span></div>
+          <div class="service-card"><div class="service-thumb">📘</div><h4>Binding</h4><span>From ₱30.00</span></div>
+          <div class="service-card"><div class="service-thumb">🗂️</div><h4>Lamination</h4><span>From ₱20.00</span></div>
+        </div>
+      </section>
+
+      <aside class="login-panel">
+        <div class="login-logo">
+          <div class="big-icon">🖨️</div>
+          <div class="brand-name">PrintEase</div>
+          <div class="subtitle" id="authSubtitle">Login to your account</div>
+        </div>
+
+        <form onsubmit="handleAuthSubmit(event)">
+          <div class="input-group hidden" id="nameGroup">
+            <span>👤</span>
+            <input id="authName" type="text" placeholder="Full Name (e.g. Juan Dela Cruz)" />
+          </div>
+          <div class="input-group">
+            <span>✉️</span>
+            <input id="authEmail" type="email" placeholder="Email Address" required />
+          </div>
+          <div class="input-group">
+            <span>🔒</span>
+            <input id="authPassword" type="password" placeholder="Password" required />
+          </div>
+
+          <div class="login-options">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" checked /> Remember me</label>
+            <a href="#" onclick="event.preventDefault(); showToast('Password reset instructions sent!')">Forgot password?</a>
+          </div>
+
+          <button type="submit" class="btn-primary btn-full" id="authSubmitBtn">Login</button>
+        </form>
+
+        <div class="demo-box">
+          <strong>One-Click Demo Login:</strong>
+          <div class="demo-btns">
+            <button type="button" class="btn-outline" onclick="loginAsDemo('customer')">Customer (Juan)</button>
+            <button type="button" class="btn-outline" onclick="loginAsDemo('admin')">Admin Staff</button>
+          </div>
+        </div>
+
+        <div class="signup-footer" id="authSwitchText">
+          Don't have an account? <a onclick="toggleAuthMode('signup')">Sign Up</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ==================== 2. AUTHENTICATED APP SHELL ==================== -->
+  <div id="appView" class="hidden">
+    <aside class="sidebar">
+      <div class="brand">🖨️ PrintEase</div>
+      <div id="sidebarNav"></div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <button class="btn-outline" id="roleSwitchBtn" onclick="switchRole()">Switch to Admin View</button>
+        <div class="avatar" id="userAvatar">JD</div>
+        <span class="greeting" id="userGreeting">Hello, Juan Dela Cruz! 👋</span>
+      </div>
+
+      <!-- CUSTOMER DASHBOARD -->
+      <section id="page-dashboard" class="app-page">
+        <h1 class="page-title">Dashboard</h1>
+        <p class="page-sub">Welcome back! Here's your printing overview.</p>
+
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-icon">🛒</div><div class="stat-value" id="statTotal">0</div><div class="stat-label">Total Orders</div></div>
+          <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-value" id="statCompleted">0</div><div class="stat-label">Completed</div></div>
+          <div class="stat-card"><div class="stat-icon">🕒</div><div class="stat-value" id="statProgress">0</div><div class="stat-label">In Progress</div></div>
+          <div class="stat-card"><div class="stat-icon">₱</div><div class="stat-value" id="statSpent">₱0</div><div class="stat-label">Total Spent</div></div>
+        </div>
+
+        <div class="section-header">
+          <h2>Recent Orders</h2>
+          <a onclick="navigateTo('track')">View All →</a>
+        </div>
+
+        <div class="table-card">
+          <table>
+            <thead>
+              <tr><th>Order #</th><th>Date</th><th>Status</th><th>Total</th><th>Action</th></tr>
+            </thead>
+            <tbody id="dashboardOrdersBody"></tbody>
+          </table>
+        </div>
+
+        <div class="cta-banner">
+          <div class="cta-left">
+            <div style="font-size:40px;">🖨️</div>
+            <div><h3>Need to print more?</h3><p>Start a new order now!</p></div>
+          </div>
+          <button class="btn-white" onclick="navigateTo('new-order')">New Order →</button>
+        </div>
+      </section>
+
+      <!-- CUSTOMER NEW ORDER -->
+      <section id="page-new-order" class="app-page hidden">
+        <h1 class="page-title">New Order</h1>
+        <p class="page-sub">Upload your file and select printing options.</p>
+
+        <div class="dropzone" id="dropzone">
+          <div style="font-size:40px; margin-bottom:8px;">☁️</div>
+          <h3>Drag &amp; drop your file here</h3>
+          <div style="font-size:12px; color:#64748b; margin:6px 0;">or</div>
+          <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.jpg,.png" hidden onchange="handleFileSelect(this.files[0])" />
+          <button type="button" class="btn-primary" onclick="document.getElementById('fileInput').click()">Browse Files</button>
+          <div style="font-size:12px; color:#64748b; margin-top:10px;">Supported formats: PDF, DOC, DOCX, JPG, PNG</div>
+          <div id="chosenFileLabel" style="font-size:13px; color:#1d63ed; font-weight:700; margin-top:8px;"></div>
+        </div>
+
+        <div class="bottom-grid">
+          <div>
+            <h2 style="font-size:17px; margin-bottom:14px;">Printing Options</h2>
+            <div class="options-row">
+              <div class="field">
+                <label for="optCopies">Copies</label>
+                <input id="optCopies" type="number" min="1" max="500" value="1" oninput="recalculatePrice()" />
+              </div>
+              <div class="field">
+                <label>Color</label>
+                <div class="radio-group">
+                  <label><input type="radio" name="optColor" value="Black & White" checked onchange="recalculatePrice()" /> Black &amp; White</label>
+                  <label><input type="radio" name="optColor" value="Color" onchange="recalculatePrice()" /> Color</label>
+                </div>
+              </div>
+              <div class="field">
+                <label for="optSize">Paper Size</label>
+                <select id="optSize" onchange="recalculatePrice()">
+                  <option value="A4" selected>A4</option>
+                  <option value="Letter">Letter</option>
+                  <option value="Legal">Legal</option>
+                  <option value="A3">A3</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="options-row-2">
+              <div class="field">
+                <label for="optBinding">Binding</label>
+                <select id="optBinding" onchange="recalculatePrice()">
+                  <option value="None" selected>None</option>
+                  <option value="Spiral Binding">Spiral Binding (+₱30.00)</option>
+                  <option value="Hardbound">Hardbound (+₱80.00)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="optLamination">Lamination</label>
+                <select id="optLamination" onchange="recalculatePrice()">
+                  <option value="None" selected>None</option>
+                  <option value="Glossy">Glossy (+₱20.00)</option>
+                  <option value="Matte">Matte (+₱25.00)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="cost-card">
+            <div style="font-size:15px; font-weight:700;">Estimated Cost</div>
+            <div class="amount" id="estimatedCostDisplay">₱20.00</div>
+            <button type="button" class="btn-primary" onclick="submitNewOrder()">Place Print Order</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- CUSTOMER TRACK ORDER -->
+      <section id="page-track" class="app-page hidden">
+        <h1 class="page-title">Track Your Order</h1>
+        <p class="page-sub">Enter your order number to check the status.</p>
+
+        <div class="search-bar">
+          <div class="search-input-wrap">
+            <span>🔍</span>
+            <input id="trackInput" type="text" placeholder="e.g. OR-2025-0012" />
+          </div>
+          <button type="button" class="btn-primary" onclick="searchOrder()">Track</button>
+        </div>
+
+        <div class="stepper" id="trackStepper">
+          <div class="progress-line" id="trackProgressLine"></div>
+          <div class="step done" id="step1"><div class="step-circle">✓</div><div class="step-title">Order Placed</div><div class="step-meta" id="step1Meta">Apr 26, 9:30 AM</div></div>
+          <div class="step done" id="step2"><div class="step-circle">✓</div><div class="step-title">Processing</div><div class="step-meta" id="step2Meta">Apr 26, 10:15 AM</div></div>
+          <div class="step current" id="step3"><div class="step-circle">P</div><div class="step-title">Printing</div><div class="step-meta" id="step3Meta">In Progress</div></div>
+          <div class="step" id="step4"><div class="step-circle">+</div><div class="step-title">Ready for Pickup</div><div class="step-meta" id="step4Meta"></div></div>
+        </div>
+
+        <div class="details-grid">
+          <div class="details-card">
+            <h2 style="font-size:17px; margin-bottom:16px;">Order Details</h2>
+            <div class="detail-row"><span class="detail-key">Order #:</span><span class="detail-val" id="trackOrderNum">OR-2025-0012</span></div>
+            <div class="detail-row"><span class="detail-key">File Name:</span><span class="detail-val" id="trackFileName">project_report.pdf</span></div>
+            <div class="detail-row"><span class="detail-key">Options:</span><span class="detail-val" id="trackOptions">Color • A4 • 1 copy</span></div>
+            <div class="detail-row"><span class="detail-key">Total:</span><span class="detail-val" id="trackTotal">₱120.00</span></div>
+          </div>
+
+          <div class="ready-card">
+            <h3 style="font-size:15px; margin-bottom:12px;">Estimated Ready</h3>
+            <div style="font-size:44px; margin-bottom:8px;">🕒</div>
+            <div style="font-size:21px; font-weight:800; line-height:1.25;" id="trackReadyTime">Today<br />2:00 PM</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN ORDERS MANAGEMENT -->
+      <section id="page-admin-orders" class="app-page hidden">
+        <h1 class="page-title">Orders Management</h1>
+        <p class="page-sub">Review customer print jobs and update fulfillment status.</p>
+
+        <div class="tabs" id="adminTabs"></div>
+
+        <div class="table-card">
+          <table>
+            <thead>
+              <tr><th>Order #</th><th>Customer</th><th>File</th><th>Date</th><th>Status</th><th>Action</th></tr>
+            </thead>
+            <tbody id="adminOrdersBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- PROFILE / SETTINGS PLACEHOLDER -->
+      <section id="page-profile" class="app-page hidden">
+        <h1 class="page-title" id="miscPageTitle">Profile</h1>
+        <p class="page-sub">Manage your PrintEase account details.</p>
+        <div class="details-card" style="max-width:520px;">
+          <div class="detail-row"><span class="detail-key">Full Name:</span><span class="detail-val" id="profName">Juan Dela Cruz</span></div>
+          <div class="detail-row"><span class="detail-key">Email:</span><span class="detail-val" id="profEmail">juan@printease.com</span></div>
+          <div class="detail-row"><span class="detail-key">Role:</span><span class="detail-val" id="profRole">Customer</span></div>
+          <button class="btn-outline" style="margin-top:12px;" onclick="resetDemoData()">Reset Demo Orders</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL -->
+  <div id="orderModalBackdrop" class="modal-backdrop hidden" onclick="closeModal(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <h3 id="modalTitle">Order Details</h3>
+      <div id="modalBody"></div>
+      <div class="modal-actions" id="modalActions"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const STORAGE_KEY = "printease_orders_v1";
+    const USER_KEY = "printease_user_v1";
+
+    const DEFAULT_ORDERS = [
+      { id: "OR-2025-0012", customer: "Juan Dela Cruz", fileName: "project_report.pdf", options: "Color • A4 • 1 copy", date: "Apr 26, 2025", status: "In Progress", total: 120, ready: "Today<br />2:00 PM" },
+      { id: "OR-2025-0011", customer: "Juan Dela Cruz", fileName: "lecture_notes.pdf", options: "Black & White • A4 • 4 copies", date: "Apr 24, 2025", status: "Completed", total: 85, ready: "Ready for Pickup" },
+      { id: "OR-2025-0010", customer: "Pedro Reyes", fileName: "resume_final.docx", options: "Color • A4 • 2 copies", date: "Apr 25, 2025", status: "Completed", total: 60, ready: "Picked Up" },
+      { id: "OR-2025-0009", customer: "Ana Lopez", fileName: "thesis_chapter1.pdf", options: "Black & White • A4 • Spiral Binding", date: "Apr 24, 2025", status: "Completed", total: 95, ready: "Picked Up" },
+      { id: "OR-2025-0008", customer: "Carlo Garcia", fileName: "poster_design.png", options: "Color • A3 • Glossy Lamination", date: "Apr 23, 2025", status: "Pending", total: 75, ready: "Today<br />4:30 PM" }
+    ];
+
+    let orders = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || [...DEFAULT_ORDERS];
+    let currentUser = JSON.parse(localStorage.getItem(USER_KEY) || "null");
+    let authMode = "login";
+    let activePage = "dashboard";
+    let adminFilter = "All";
+    let selectedFileName = "";
+    let currentCalculatedPrice = 20;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+      if (currentUser) localStorage.setItem(USER_KEY, JSON.stringify(currentUser));
+      else localStorage.removeItem(USER_KEY);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 2800);
+    }
+
+    /* ---------- AUTHENTICATION ---------- */
+    function toggleAuthMode(mode) {
+      authMode = mode;
+      const isSignup = mode === "signup";
+      document.getElementById("nameGroup").classList.toggle("hidden", !isSignup);
+      document.getElementById("authSubtitle").textContent = isSignup ? "Create your PrintEase account" : "Login to your account";
+      document.getElementById("authSubmitBtn").textContent = isSignup ? "Create Account" : "Login";
+      document.getElementById("authSwitchText").innerHTML = isSignup
+        ? `Already have an account? <a onclick="toggleAuthMode('login')">Login</a>`
+        : `Don't have an account? <a onclick="toggleAuthMode('signup')">Sign Up</a>`;
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById("authEmail").value.trim();
+      const nameInput = document.getElementById("authName").value.trim();
+      const isAdmin = email.toLowerCase().includes("admin");
+      const name = nameInput || (isAdmin ? "Admin Staff" : "Juan Dela Cruz");
+      currentUser = { name, email, role: isAdmin ? "admin" : "customer" };
+      saveState();
+      enterApp();
+    }
+
+    function loginAsDemo(role) {
+      currentUser = role === "admin"
+        ? { name: "Admin Staff", email: "admin@printease.com", role: "admin" }
+        : { name: "Juan Dela Cruz", email: "juan@printease.com", role: "customer" };
+      saveState();
+      enterApp();
+    }
+
+    function logout() {
+      currentUser = null;
+      saveState();
+      document.getElementById("appView").classList.add("hidden");
+      document.getElementById("authView").classList.remove("hidden");
+    }
+
+    function switchRole() {
+      if (!currentUser) return;
+      currentUser.role = currentUser.role === "admin" ? "customer" : "admin";
+      saveState();
+      enterApp();
+      showToast(`Switched to ${currentUser.role === "admin" ? "Admin" : "Customer"} view`);
+    }
+
+    function enterApp() {
+      document.getElementById("authView").classList.add("hidden");
+      document.getElementById("appView").classList.remove("hidden");
+
+      const initials = currentUser.name.split(" ").map(p => p[0]).join("").slice(0, 2).toUpperCase();
+      document.getElementById("userAvatar").textContent = initials || "U";
+      document.getElementById("userGreeting").textContent = `Hello, ${currentUser.name}! 👋`;
+      document.getElementById("roleSwitchBtn").textContent =
+        currentUser.role === "admin" ? "Switch to Customer View" : "Switch to Admin View";
+
+      document.getElementById("profName").textContent = currentUser.name;
+      document.getElementById("profEmail").textContent = currentUser.email;
+      document.getElementById("profRole").textContent = currentUser.role === "admin" ? "Administrator" : "Customer";
+
+      renderSidebar();
+      navigateTo(currentUser.role === "admin" ? "admin-orders" : "dashboard");
+    }
+
+    function renderSidebar() {
+      const nav = document.getElementById("sidebarNav");
+      const items = currentUser.role === "admin"
+        ? [
+            { id: "dashboard", icon: "🏠", label: "Dashboard" },
+            { id: "admin-orders", icon: "📋", label: "Orders" },
+            { id: "profile", icon: "👥", label: "Users" },
+            { id: "settings", icon: "⚙️", label: "Settings" }
+          ]
+        : [
+            { id: "dashboard", icon: "🏠", label: "Dashboard" },
+            { id: "new-order", icon: "📄", label: "New Order" },
+            { id: "track", icon: "📋", label: "Track Order" },
+            { id: "profile", icon: "👤", label: "Profile" },
+            { id: "settings", icon: "⚙️", label: "Settings" }
+          ];
+
+      nav.innerHTML = items.map(item => `
+        <button class="nav-item ${activePage === item.id ? "active" : ""}" onclick="navigateTo('${item.id}')">
+          ${item.icon} ${item.label}
+        </button>
+      `).join("") + `<button class="nav-item" onclick="logout()">↪ Logout</button>`;
+    }
+
+    function navigateTo(pageId) {
+      activePage = pageId;
+      renderSidebar();
+      document.querySelectorAll(".app-page").forEach(p => p.classList.add("hidden"));
+
+      if (pageId === "profile" || pageId === "settings") {
+        document.getElementById("miscPageTitle").textContent = pageId === "settings" ? "Settings" : "Profile";
+        document.getElementById("page-profile").classList.remove("hidden");
+        return;
+      }
+
+      const target = document.getElementById("page-" + pageId);
+      if (target) target.classList.remove("hidden");
+
+      if (pageId === "dashboard") renderDashboard();
+      if (pageId === "track") searchOrder();
+      if (pageId === "admin-orders") renderAdminOrders();
+    }
+
+    /* ---------- DASHBOARD ---------- */
+    function badgeHtml(status) {
+      const cls = status === "Completed" ? "badge-completed" : (status === "In Progress" ? "badge-progress" : "badge-pending");
+      return `<span class="badge ${cls}">${status}</span>`;
+    }
+
+    function renderDashboard() {
+      const myOrders = orders.filter(o => o.customer === currentUser.name || currentUser.role === "admin");
+      const list = myOrders.length ? myOrders : orders;
+      const completed = list.filter(o => o.status === "Completed").length;
+      const inProgress = list.filter(o => o.status !== "Completed").length;
+      const spent = list.reduce((sum, o) => sum + Number(o.total || 0), 0);
+
+      document.getElementById("statTotal").textContent = list.length;
+      document.getElementById("statCompleted").textContent = completed;
+      document.getElementById("statProgress").textContent = inProgress;
+      document.getElementById("statSpent").textContent = "₱" + spent.toLocaleString();
+
+      const tbody = document.getElementById("dashboardOrdersBody");
+      tbody.innerHTML = list.slice(0, 5).map(o => `
+        <tr>
+          <td><strong>#${o.id}</strong></td>
+          <td>${o.date}</td>
+          <td>${badgeHtml(o.status)}</td>
+          <td><strong>₱${Number(o.total).toFixed(2)}</strong></td>
+          <td><button class="btn-outline" onclick="openOrderModal('${o.id}')">View</button></td>
+        </tr>
+      `).join("");
+    }
+
+    /* ---------- NEW ORDER ---------- */
+    const dropzone = document.getElementById("dropzone");
+    dropzone.addEventListener("dragover", e => { e.preventDefault(); dropzone.classList.add("dragover"); });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", e => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files.length) handleFileSelect(e.dataTransfer.files[0]);
+    });
+
+    function handleFileSelect(file) {
+      if (!file) return;
+      selectedFileName = file.name;
+      document.getElementById("chosenFileLabel").textContent = "Attached: " + file.name;
+    }
+
+    function recalculatePrice() {
+      const copies = Math.max(1, parseInt(document.getElementById("optCopies").value || "1", 10));
+      const color = document.querySelector('input[name="optColor"]:checked').value;
+      const size = document.getElementById("optSize").value;
+      const binding = document.getElementById("optBinding").value;
+      const lamination = document.getElementById("optLamination").value;
+
+      let base = color === "Color" ? 40 : 20;
+      if (size === "A3") base += 15;
+      if (size === "Legal") base += 5;
+
+      let addon = 0;
+      if (binding === "Spiral Binding") addon += 30;
+      if (binding === "Hardbound") addon += 80;
+      if (lamination === "Glossy") addon += 20;
+      if (lamination === "Matte") addon += 25;
+
+      currentCalculatedPrice = (base * copies) + addon;
+      document.getElementById("estimatedCostDisplay").textContent = "₱" + currentCalculatedPrice.toFixed(2);
+    }
+
+    function submitNewOrder() {
+      const copies = Math.max(1, parseInt(document.getElementById("optCopies").value || "1", 10));
+      const color = document.querySelector('input[name="optColor"]:checked').value;
+      const size = document.getElementById("optSize").value;
+      const binding = document.getElementById("optBinding").value;
+      const lamination = document.getElementById("optLamination").value;
+
+      const nextNum = String(orders.length + 8).padStart(4, "0");
+      const newId = `OR-2025-${nextNum}`;
+      const today = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+
+      const extras = [binding !== "None" ? binding : null, lamination !== "None" ? lamination : null].filter(Boolean);
+      const optionSummary = `${color} • ${size} • ${copies} ${copies > 1 ? "copies" : "copy"}${extras.length ? " • " + extras.join(", ") : ""}`;
+
+      const newOrder = {
+        id: newId,
+        customer: currentUser.name,
+        fileName: selectedFileName || "document_upload.pdf",
+        options: optionSummary,
+        date: today,
+        status: "Pending",
+        total: currentCalculatedPrice,
+        ready: "Today<br />3:30 PM"
+      };
+
+      orders.unshift(newOrder);
+      saveState();
+      selectedFileName = "";
+      document.getElementById("chosenFileLabel").textContent = "";
+      document.getElementById("trackInput").value = newId;
+      showToast(`Order #${newId} placed!`);
+      navigateTo("track");
+    }
+
+    /* ---------- TRACK ORDER ---------- */
+    function searchOrder() {
+      const query = document.getElementById("trackInput").value.trim().replace(/^#/, "").toUpperCase();
+      const order = orders.find(o => o.id.toUpperCase() === query) || orders[0];
+      if (!order) return;
+
+      document.getElementById("trackInput").value = order.id;
+      document.getElementById("trackOrderNum").textContent = order.id;
+      document.getElementById("trackFileName").textContent = order.fileName;
+      document.getElementById("trackOptions").textContent = order.options;
+      document.getElementById("trackTotal").textContent = "₱" + Number(order.total).toFixed(2);
+      document.getElementById("trackReadyTime").innerHTML = order.ready || "Today<br />2:00 PM";
+
+      const s1 = document.getElementById("step1");
+      const s2 = document.getElementById("step2");
+      const s3 = document.getElementById("step3");
+      const s4 = document.getElementById("step4");
+      const line = document.getElementById("trackProgressLine");
+
+      [s1, s2, s3, s4].forEach(el => el.classList.remove("done", "current"));
+      s1.classList.add("done");
+
+      if (order.status === "Pending") {
+        s2.classList.add("current");
+        document.getElementById("step2Meta").textContent = "Queued";
+        document.getElementById("step3Meta").textContent = "Waiting";
+        document.getElementById("step4Meta").textContent = "";
+        line.style.width = "25%";
+      } else if (order.status === "In Progress") {
+        s2.classList.add("done");
+        s3.classList.add("current");
+        document.getElementById("step2Meta").textContent = "Verified";
+        document.getElementById("step3Meta").textContent = "In Progress";
+        document.getElementById("step4Meta").textContent = "";
+        line.style.width = "50%";
+      } else {
+        s2.classList.add("done");
+        s3.classList.add("done");
+        s4.classList.add("done");
+        document.getElementById("step2Meta").textContent = "Verified";
+        document.getElementById("step3Meta").textContent = "Printed";
+        document.getElementById("step4Meta").textContent = "Ready";
+        line.style.width = "75%";
+      }
+    }
+
+    function quickTrackPrompt() {
+      const code = prompt("Enter your Order # (e.g. OR-2025-0012):", "OR-2025-0012");
+      if (!code) return;
+      loginAsDemo("customer");
+      document.getElementById("trackInput").value = code;
+      navigateTo("track");
+    }
+
+    /* ---------- ADMIN ORDERS MANAGEMENT ---------- */
+    function renderAdminOrders() {
+      const counts = {
+        All: orders.length,
+        Pending: orders.filter(o => o.status === "Pending").length,
+        "In Progress": orders.filter(o => o.status === "In Progress").length,
+        Completed: orders.filter(o => o.status === "Completed").length
+      };
+
+      document.getElementById("adminTabs").innerHTML = Object.keys(counts).map(key => `
+        <button class="tab-btn ${adminFilter === key ? "active" : ""}" onclick="setAdminFilter('${key}')">
+          ${key} (${counts[key]})
+        </button>
+      `).join("");
+
+      const filtered = orders.filter(o => adminFilter === "All" || o.status === adminFilter);
+      document.getElementById("adminOrdersBody").innerHTML = filtered.map(o => `
+        <tr>
+          <td><strong style="color:#1d63ed;">#${o.id}</strong></td>
+          <td>${o.customer}</td>
+          <td>${o.fileName}</td>
+          <td>${o.date}</td>
+          <td>${badgeHtml(o.status)}</td>
+          <td>
+            <button class="btn-outline" onclick="openOrderModal('${o.id}', true)">View / Update</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function setAdminFilter(filter) {
+      adminFilter = filter;
+      renderAdminOrders();
+    }
+
+    /* ---------- ORDER DETAILS MODAL ---------- */
+    function openOrderModal(orderId, allowEdit = false) {
+      const order = orders.find(o => o.id === orderId);
+      if (!order) return;
+
+      document.getElementById("modalTitle").textContent = `Order #${order.id}`;
+      document.getElementById("modalBody").innerHTML = `
+        <p><strong>Customer:</strong> ${order.customer}</p>
+        <p><strong>File:</strong> ${order.fileName}</p>
+        <p><strong>Options:</strong> ${order.options}</p>
+        <p><strong>Total:</strong> ₱${Number(order.total).toFixed(2)}</p>
+        <p><strong>Current Status:</strong> ${order.status}</p>
+      `;
+
+      const actions = document.getElementById("modalActions");
+      actions.innerHTML = `<button class="btn-outline" onclick="closeModal()">Close</button>`;
+
+      if (allowEdit) {
+        const nextStatus = order.status === "Pending" ? "In Progress" : (order.status === "In Progress" ? "Completed" : null);
+        if (nextStatus) {
+          actions.innerHTML += `<button class="btn-primary" onclick="advanceOrderStatus('${order.id}', '${nextStatus}')">Mark as ${nextStatus}</button>`;
+        }
+      } else {
+        actions.innerHTML += `<button class="btn-primary" onclick="closeModal(); document.getElementById('trackInput').value='${order.id}'; navigateTo('track');">Track Order</button>`;
+      }
+
+      document.getElementById("orderModalBackdrop").classList.remove("hidden");
+    }
+
+    function advanceOrderStatus(orderId, nextStatus) {
+      const order = orders.find(o => o.id === orderId);
+      if (!order) return;
+      order.status = nextStatus;
+      if (nextStatus === "Completed") order.ready = "Ready for Pickup";
+      saveState();
+      closeModal();
+      renderAdminOrders();
+      showToast(`Order #${orderId} updated to ${nextStatus}`);
+    }
+
+    function closeModal() {
+      document.getElementById("orderModalBackdrop").classList.add("hidden");
+    }
+
+    function resetDemoData() {
+      orders = [...DEFAULT_ORDERS];
+      saveState();
+      showToast("Demo orders restored!");
+    }
+
+    // Boot
+    if (currentUser) enterApp();
+  </script>
+</body>
+</html>
